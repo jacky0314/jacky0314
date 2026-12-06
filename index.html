@@ -41,7 +41,12 @@ section{border-bottom:1px solid var(--rule)}
 .sh{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;margin-bottom:14px}
 .sh p{margin:0;color:var(--mute);font-size:14.5px;max-width:75ch}
 .grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.cell{margin:0}.cell figcaption{font-size:14px;font-weight:700;margin:0 0 4px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .card{border:1px solid var(--rule);border-radius:8px;overflow:hidden;background:var(--bg);height:190px}
+.links{border:1px solid var(--rule);border-radius:8px;background:var(--panel);padding:14px 16px;margin-top:14px}
+.links h3{margin:0 0 6px;font-size:16px}.links p{margin:0 0 8px;font-size:14px;color:var(--mute)}
+.links ul{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:8px}
+.links a{display:inline-block;padding:8px 12px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);text-decoration:none;font-size:14.5px}
 .two{display:grid;gap:16px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 .box{border:1px solid var(--rule);border-radius:8px;overflow:hidden}
 .tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
@@ -71,7 +76,7 @@ footer{padding:22px max(4vw,14px) 40px;color:var(--mute);font-size:13.5px}
 <div class="tape" id="tape"></div>
 
 <section class="band" id="idx"><div class="wrap">
-  <div class="sh"><h2>主要指數與恐慌指標</h2><p>美股三大指數、費半、日經、台股加權與 VIX。</p></div>
+  <div class="sh"><h2>主要指數與恐慌指標</h2><p>美股三大指數、費半、日經、台股與 VIX。日經與台股為接近 24 小時交易的差價合約報價，夜間也能看到方向。</p></div>
   <div class="grid" id="g-idx"></div>
 </div></section>
 
@@ -81,12 +86,18 @@ footer{padding:22px max(4vw,14px) 40px;color:var(--mute);font-size:13.5px}
 </div></section>
 
 <section class="band" id="tw"><div class="wrap">
-  <div class="sh"><h2>台股與台積電</h2><p>台積電現股與美國 ADR 並列，可看隔夜 ADR 對台股開盤的指引。</p></div>
+  <div class="sh"><h2>台股與台積電</h2><p>美國盤中的台積電、聯電、日月光 ADR 與 MSCI 台灣指數，是隔天台股開盤最直接的指引。</p></div>
   <div class="grid" id="g-tw"></div>
+  <div class="links"><h3>台股加權指數與個股官方即時報價</h3><p>證交所授權不開放外部網頁嵌入加權指數與上市個股，請點以下連結開啟官方或常用報價頁。</p><ul>
+    <li><a href="https://mis.twse.com.tw/stock/index.jsp">證交所 基本市況報導</a></li>
+    <li><a href="https://tw.stock.yahoo.com/quote/%5ETWII">Yahoo 股市 加權指數</a></li>
+    <li><a href="https://tw.stock.yahoo.com/quote/2330.TW">Yahoo 股市 台積電 2330</a></li>
+    <li><a href="https://mis.taifex.com.tw/futures/">期交所 台指期（含夜盤）</a></li>
+  </ul></div>
 </div></section>
 
 <section class="band" id="macro"><div class="wrap">
-  <div class="sh"><h2>利率、匯率、原物料</h2><p>美債殖利率、美元指數、新台幣與日圓匯率、油金與比特幣。</p></div>
+  <div class="sh"><h2>利率、匯率、原物料</h2><p>美債殖利率（聯準會每日公布，前一營業日收盤）、美元指數、新台幣與日圓匯率、油金與比特幣。</p></div>
   <div class="grid" id="g-macro"></div>
 </div></section>
 
@@ -114,7 +125,8 @@ footer{padding:22px max(4vw,14px) 40px;color:var(--mute);font-size:13.5px}
 
 <footer class="wrap">
   <ul class="note">
-    <li>報價由 TradingView 提供。個股與外匯多為即時；部分交易所指數（如道瓊、標普、日經、台股加權）依授權可能延遲約 15 分鐘，卡片上會標示。</li>
+    <li>報價由 TradingView 免費小工具提供。外匯、加密貨幣、指數差價合約為即時；美股個股與 ETF 延遲約 15 分鐘（代號旁有小圓點標示）；美債殖利率為每日資料。</li>
+    <li>道瓊、標普、那斯達克、日經、MSCI 台灣為差價合約報價，走勢與現貨指數一致，數值可能有些微差距。</li>
     <li>美股盤中時段為台灣時間冬令（11 月至 3 月）22:30–05:00、夏令 21:30–04:00；上方時鐘會依各地時間自動判斷是否開盤（未計國定假日）。</li>
     <li>本頁僅供市場資訊參考，不構成投資建議。</li>
   </ul>
@@ -140,41 +152,42 @@ function widget(el, name, cfg){
 const groups = {
   'g-idx': [
     ['FOREXCOM:DJI','道瓊工業'],['FOREXCOM:SPXUSD','標普 500'],['FOREXCOM:NSXUSD','那斯達克 100'],
-    ['NASDAQ:SOX','費城半導體'],['TVC:NI225','日經 225'],['TWSE:TAIEX','台股加權'],['TVC:VIX','VIX 恐慌指數']
+    ['NASDAQ:SOXX','費城半導體 (SOXX ETF)'],['FOREXCOM:JP225','日經 225 (差價合約)'],['PEPPERSTONE:TWN','MSCI 台灣指數 (差價合約)'],['CAPITALCOM:VIX','VIX 恐慌指數']
   ],
   'g-m7': [
     ['NASDAQ:AAPL','蘋果 Apple'],['NASDAQ:MSFT','微軟 Microsoft'],['NASDAQ:NVDA','輝達 NVIDIA'],['NASDAQ:GOOGL','Alphabet (Google)'],
     ['NASDAQ:AMZN','亞馬遜 Amazon'],['NASDAQ:META','Meta'],['NASDAQ:TSLA','特斯拉 Tesla']
   ],
   'g-tw': [
-    ['TWSE:TAIEX','台股加權'],['TWSE:2330','台積電 2330'],['NYSE:TSM','台積電 ADR (TSM)'],['AMEX:EWT','iShares MSCI 台灣 ETF (EWT)'],['TWSE:0050','元大台灣 50'],['TWSE:2317','鴻海 2317'],['TWSE:2454','聯發科 2454']
+    ['PEPPERSTONE:TWN','MSCI 台灣指數 (差價合約)'],['NYSE:TSM','台積電 ADR (TSM)'],['AMEX:EWT','iShares MSCI 台灣 ETF (EWT)'],['TPEX:IX0043','櫃買指數'],['NYSE:UMC','聯電 ADR (UMC)'],['NYSE:ASX','日月光 ADR (ASX)']
   ],
   'g-macro': [
-    ['TVC:US10Y','美國 10 年期公債殖利率'],['TVC:US02Y','美國 2 年期公債殖利率'],['TVC:DXY','美元指數 DXY'],['FX_IDC:USDTWD','美元 / 新台幣'],
+    ['FRED:DGS10','美國 10 年期公債殖利率 (每日)','12M'],['FRED:DGS2','美國 2 年期公債殖利率 (每日)','12M'],['CAPITALCOM:DXY','美元指數 DXY'],['FX_IDC:USDTWD','美元 / 新台幣'],
     ['FX:USDJPY','美元 / 日圓'],['TVC:USOIL','WTI 原油'],['TVC:GOLD','黃金'],['BITSTAMP:BTCUSD','比特幣']
   ]
 };
 for (const [id, list] of Object.entries(groups)) {
   const g = document.getElementById(id);
-  for (const [sym, name] of list) {
-    const d = document.createElement('div'); d.className = 'card'; g.appendChild(d);
-    widget(d, 'mini-symbol-overview', {symbol:sym, width:'100%', height:'100%', dateRange:'1D', trendLineColor:'#0b5d63', underLineColor:'rgba(11,93,99,.12)', underLineBottomColor:'rgba(11,93,99,0)', chartOnly:false, noTimeScale:false});
-    d.dataset.name = name;
+  for (const [sym, name, range] of list) {
+    const f = document.createElement('figure'); f.className = 'cell';
+    const cap = document.createElement('figcaption'); cap.textContent = name; f.appendChild(cap);
+    const d = document.createElement('div'); d.className = 'card'; f.appendChild(d); g.appendChild(f);
+    widget(d, 'mini-symbol-overview', {symbol:sym, width:'100%', height:'100%', dateRange:range||'1D', trendLineColor:'#0b5d63', underLineColor:'rgba(11,93,99,.12)', underLineBottomColor:'rgba(11,93,99,0)', chartOnly:false, noTimeScale:false});
   }
 }
 
 widget(document.getElementById('tape'), 'ticker-tape', {
   symbols: [
     {proName:'FOREXCOM:DJI',title:'道瓊'},{proName:'FOREXCOM:SPXUSD',title:'標普500'},{proName:'FOREXCOM:NSXUSD',title:'那斯達克100'},
-    {proName:'NASDAQ:SOX',title:'費半'},{proName:'TVC:NI225',title:'日經'},{proName:'TWSE:TAIEX',title:'台股'},
-    {proName:'TVC:VIX',title:'VIX'},{proName:'TVC:US10Y',title:'美10年債'},{proName:'FX_IDC:USDTWD',title:'美元/台幣'},
+    {proName:'NASDAQ:SOXX',title:'費半ETF'},{proName:'FOREXCOM:JP225',title:'日經'},{proName:'PEPPERSTONE:TWN',title:'MSCI台灣'},
+    {proName:'NYSE:TSM',title:'台積電ADR'},{proName:'CAPITALCOM:VIX',title:'VIX'},{proName:'FRED:DGS10',title:'美10年債'},{proName:'FX_IDC:USDTWD',title:'美元/台幣'},
     {proName:'FX:USDJPY',title:'美元/日圓'},{proName:'TVC:GOLD',title:'黃金'},{proName:'TVC:USOIL',title:'原油'},{proName:'BITSTAMP:BTCUSD',title:'比特幣'}
   ], showSymbolLogo:true, displayMode:'adaptive'
 });
 
 const chartSyms = [
-  ['FOREXCOM:SPXUSD','標普 500'],['FOREXCOM:NSXUSD','那斯達克'],['FOREXCOM:DJI','道瓊'],['NASDAQ:SOX','費半'],
-  ['TWSE:TAIEX','台股加權'],['TVC:NI225','日經'],['NASDAQ:NVDA','輝達'],['TWSE:2330','台積電'],['TVC:US10Y','美10年債'],['FX_IDC:USDTWD','美元/台幣']
+  ['FOREXCOM:SPXUSD','標普 500'],['FOREXCOM:NSXUSD','那斯達克'],['FOREXCOM:DJI','道瓊'],['NASDAQ:SOXX','費半ETF'],
+  ['PEPPERSTONE:TWN','MSCI台灣'],['FOREXCOM:JP225','日經'],['NASDAQ:NVDA','輝達'],['NYSE:TSM','台積電ADR'],['FRED:DGS10','美10年債'],['FX_IDC:USDTWD','美元/台幣']
 ];
 const tabs = document.getElementById('tabs'), adv = document.getElementById('adv');
 let cur = 0;
