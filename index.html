@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>全球市場即時看板</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@700;800&family=Noto+Sans+TC:wght@400;500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE  a trading-desk morning screen for an advisor who briefs clients: calm, exact, nothing decorative
+   IDEA   the wall of quote boards in a broker's office: three market clocks, then boards grouped by what moves prices
+   PICTURE the live ticker tape and the index boards themselves
+   COLOUR white ground, ink #14161a, deep teal #0b5d63 (matches 全球市場趨勢報告), red up / green down per Taiwan habit in text
+   TYPE   Noto Serif TC titles, Noto Sans TC + Inter body and figures
+   LAYOUT header with clocks, ticker tape, then sections in a responsive grid; phone: single column */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1416);--ink:light-dark(#14161a,#e7ecec);--mute:light-dark(#5b6168,#9aa6a8);--rule:light-dark(#d9dcdf,#2a3538);--teal:light-dark(#0b5d63,#5fc2c8);--tealbg:light-dark(#e8f1f1,#12272a);--panel:light-dark(#f6f7f8,#121c1e);--open:light-dark(#1f7a3a,#6fd08c);--shut:light-dark(#8a8f95,#6b7577)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC","Inter",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Noto Serif TC",Georgia,serif;line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:clamp(28px,4vw,44px);font-weight:800}
+h2{font-size:clamp(21px,2.4vw,26px);font-weight:800}
+a{color:var(--teal)}
+.wrap{max-width:1320px;margin:0 auto}
+.band{padding:clamp(22px,3vw,40px) max(4vw,14px)}
+.top{background:var(--tealbg);border-bottom:3px solid var(--teal)}
+.head{display:flex;flex-wrap:wrap;gap:18px 32px;align-items:end;justify-content:space-between}
+.meta{color:var(--mute);font-size:14px;margin:8px 0 0}
+.clocks{display:flex;flex-wrap:wrap;gap:10px}
+.clk{background:var(--bg);border:1px solid var(--rule);border-radius:8px;padding:8px 14px;min-width:150px}
+.clk b{display:block;font:600 22px/1.2 Inter,sans-serif;font-variant-numeric:tabular-nums}
+.clk span{font-size:13px;color:var(--mute)}
+.clk i{font-style:normal;font-size:13px;font-weight:700}
+.clk i.on{color:var(--open)}.clk i.off{color:var(--shut)}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule)}
+nav .scroll{display:flex;gap:4px;padding:4px max(4vw,14px);white-space:nowrap;overflow-x:auto}
+nav a{flex:none;text-decoration:none;color:var(--ink);font-size:15px;padding:10px 12px;border-radius:6px}
+nav a:hover,nav a:focus-visible{background:var(--tealbg);outline:none}
+.tape{border-bottom:1px solid var(--rule);min-height:46px}
+section{border-bottom:1px solid var(--rule)}
+.sh{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;margin-bottom:14px}
+.sh p{margin:0;color:var(--mute);font-size:14.5px;max-width:75ch}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.card{border:1px solid var(--rule);border-radius:8px;overflow:hidden;background:var(--bg);height:190px}
+.two{display:grid;gap:16px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.box{border:1px solid var(--rule);border-radius:8px;overflow:hidden}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.tabs button{font:inherit;font-size:15px;min-height:40px;padding:6px 14px;border-radius:20px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#fff}
+.tabs button:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.note{font-size:14px;color:var(--mute);max-width:90ch}
+.note li{margin:4px 0}
+footer{padding:22px max(4vw,14px) 40px;color:var(--mute);font-size:13.5px}
+@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.grid{grid-template-columns:minmax(0,1fr)}.clk{min-width:0;flex:1 1 30%;padding:6px 10px}.clk b{font-size:18px}}
+</style>
+</head>
+<body>
+<header class="band top"><div class="wrap head">
+  <div>
+    <h1>全球市場即時看板</h1>
+    <p class="meta">美股、日股、台股與影響市場的利率、匯率、原物料，報價自動更新。<span id="today"></span></p>
+  </div>
+  <div class="clocks" id="clocks"></div>
+</div></header>
+
+<nav><div class="scroll">
+  <a href="#idx">主要指數</a><a href="#m7">七大巨頭</a><a href="#tw">台股</a><a href="#macro">利率匯率原物料</a><a href="#chart">走勢圖</a><a href="#heat">美股熱力圖</a><a href="#cal">經濟行事曆</a><a href="#news">市場新聞</a>
+</div></nav>
+
+<div class="tape" id="tape"></div>
+
+<section class="band" id="idx"><div class="wrap">
+  <div class="sh"><h2>主要指數與恐慌指標</h2><p>美股三大指數、費半、日經、台股加權與 VIX。</p></div>
+  <div class="grid" id="g-idx"></div>
+</div></section>
+
+<section class="band" id="m7"><div class="wrap">
+  <div class="sh"><h2>七大巨頭</h2><p>蘋果、微軟、輝達、Google、亞馬遜、Meta、特斯拉，合計約佔標普 500 三成權重。</p></div>
+  <div class="grid" id="g-m7"></div>
+</div></section>
+
+<section class="band" id="tw"><div class="wrap">
+  <div class="sh"><h2>台股與台積電</h2><p>台積電現股與美國 ADR 並列，可看隔夜 ADR 對台股開盤的指引。</p></div>
+  <div class="grid" id="g-tw"></div>
+</div></section>
+
+<section class="band" id="macro"><div class="wrap">
+  <div class="sh"><h2>利率、匯率、原物料</h2><p>美債殖利率、美元指數、新台幣與日圓匯率、油金與比特幣。</p></div>
+  <div class="grid" id="g-macro"></div>
+</div></section>
+
+<section class="band" id="chart"><div class="wrap">
+  <div class="sh"><h2>走勢圖</h2><p>點選商品切換，圖上可改週期、加指標。</p></div>
+  <div class="tabs" id="tabs" role="group" aria-label="切換走勢圖商品"></div>
+  <div class="box" id="adv" style="height:520px"></div>
+</div></section>
+
+<section class="band" id="heat"><div class="wrap">
+  <div class="sh"><h2>標普 500 熱力圖</h2><p>方塊大小為市值，顏色為當日漲跌，一眼看出資金流向哪個產業。</p></div>
+  <div class="box" id="hm" style="height:560px"></div>
+</div></section>
+
+<section class="band"><div class="wrap two">
+  <div id="cal">
+    <div class="sh"><h2>經濟行事曆</h2><p>美、日、台重要數據與央行會議（CPI、非農、FOMC、日銀）。</p></div>
+    <div class="box" id="ev" style="height:560px"></div>
+  </div>
+  <div id="news">
+    <div class="sh"><h2>市場新聞</h2><p>即時財經新聞標題。</p></div>
+    <div class="box" id="nw" style="height:560px"></div>
+  </div>
+</div></section>
+
+<footer class="wrap">
+  <ul class="note">
+    <li>報價由 TradingView 提供。個股與外匯多為即時；部分交易所指數（如道瓊、標普、日經、台股加權）依授權可能延遲約 15 分鐘，卡片上會標示。</li>
+    <li>美股盤中時段為台灣時間冬令（11 月至 3 月）22:30–05:00、夏令 21:30–04:00；上方時鐘會依各地時間自動判斷是否開盤（未計國定假日）。</li>
+    <li>本頁僅供市場資訊參考，不構成投資建議。</li>
+  </ul>
+  <p>相關報告：<a href="https://claude.ai/artifact/1NDEtu1ZQZwbBvcnV9oBsK">全球市場趨勢報告</a></p>
+</footer>
+
+<script>
+{
+const dark = matchMedia('(prefers-color-scheme: dark)').matches;
+const theme = dark ? 'dark' : 'light';
+const TV = 'https://s3.tradingview.com/external-embedding/embed-widget-';
+
+function widget(el, name, cfg){
+  el.innerHTML = '';
+  const c = document.createElement('div'); c.className = 'tradingview-widget-container'; c.style.height = '100%';
+  const w = document.createElement('div'); w.className = 'tradingview-widget-container__widget'; w.style.height = '100%';
+  c.appendChild(w);
+  const s = document.createElement('script'); s.src = TV + name + '.js'; s.async = true;
+  s.textContent = JSON.stringify(Object.assign({locale:'zh_TW', colorTheme:theme, isTransparent:true}, cfg));
+  c.appendChild(s); el.appendChild(c);
+}
+
+const groups = {
+  'g-idx': [
+    ['FOREXCOM:DJI','道瓊工業'],['FOREXCOM:SPXUSD','標普 500'],['FOREXCOM:NSXUSD','那斯達克 100'],
+    ['NASDAQ:SOX','費城半導體'],['TVC:NI225','日經 225'],['TWSE:TAIEX','台股加權'],['TVC:VIX','VIX 恐慌指數']
+  ],
+  'g-m7': [
+    ['NASDAQ:AAPL','蘋果 Apple'],['NASDAQ:MSFT','微軟 Microsoft'],['NASDAQ:NVDA','輝達 NVIDIA'],['NASDAQ:GOOGL','Alphabet (Google)'],
+    ['NASDAQ:AMZN','亞馬遜 Amazon'],['NASDAQ:META','Meta'],['NASDAQ:TSLA','特斯拉 Tesla']
+  ],
+  'g-tw': [
+    ['TWSE:TAIEX','台股加權'],['TWSE:2330','台積電 2330'],['NYSE:TSM','台積電 ADR (TSM)'],['AMEX:EWT','iShares MSCI 台灣 ETF (EWT)'],['TWSE:0050','元大台灣 50'],['TWSE:2317','鴻海 2317'],['TWSE:2454','聯發科 2454']
+  ],
+  'g-macro': [
+    ['TVC:US10Y','美國 10 年期公債殖利率'],['TVC:US02Y','美國 2 年期公債殖利率'],['TVC:DXY','美元指數 DXY'],['FX_IDC:USDTWD','美元 / 新台幣'],
+    ['FX:USDJPY','美元 / 日圓'],['TVC:USOIL','WTI 原油'],['TVC:GOLD','黃金'],['BITSTAMP:BTCUSD','比特幣']
+  ]
+};
+for (const [id, list] of Object.entries(groups)) {
+  const g = document.getElementById(id);
+  for (const [sym, name] of list) {
+    const d = document.createElement('div'); d.className = 'card'; g.appendChild(d);
+    widget(d, 'mini-symbol-overview', {symbol:sym, width:'100%', height:'100%', dateRange:'1D', trendLineColor:'#0b5d63', underLineColor:'rgba(11,93,99,.12)', underLineBottomColor:'rgba(11,93,99,0)', chartOnly:false, noTimeScale:false});
+    d.dataset.name = name;
+  }
+}
+
+widget(document.getElementById('tape'), 'ticker-tape', {
+  symbols: [
+    {proName:'FOREXCOM:DJI',title:'道瓊'},{proName:'FOREXCOM:SPXUSD',title:'標普500'},{proName:'FOREXCOM:NSXUSD',title:'那斯達克100'},
+    {proName:'NASDAQ:SOX',title:'費半'},{proName:'TVC:NI225',title:'日經'},{proName:'TWSE:TAIEX',title:'台股'},
+    {proName:'TVC:VIX',title:'VIX'},{proName:'TVC:US10Y',title:'美10年債'},{proName:'FX_IDC:USDTWD',title:'美元/台幣'},
+    {proName:'FX:USDJPY',title:'美元/日圓'},{proName:'TVC:GOLD',title:'黃金'},{proName:'TVC:USOIL',title:'原油'},{proName:'BITSTAMP:BTCUSD',title:'比特幣'}
+  ], showSymbolLogo:true, displayMode:'adaptive'
+});
+
+const chartSyms = [
+  ['FOREXCOM:SPXUSD','標普 500'],['FOREXCOM:NSXUSD','那斯達克'],['FOREXCOM:DJI','道瓊'],['NASDAQ:SOX','費半'],
+  ['TWSE:TAIEX','台股加權'],['TVC:NI225','日經'],['NASDAQ:NVDA','輝達'],['TWSE:2330','台積電'],['TVC:US10Y','美10年債'],['FX_IDC:USDTWD','美元/台幣']
+];
+const tabs = document.getElementById('tabs'), adv = document.getElementById('adv');
+let cur = 0;
+try { const s = localStorage.getItem('dash-chart'); if (s !== null && chartSyms[+s]) cur = +s; } catch(e) {}
+function drawChart(){
+  tabs.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed', i===cur));
+  widget(adv, 'advanced-chart', {symbol:chartSyms[cur][0], interval:'D', timezone:'Asia/Taipei', style:'1', autosize:true, allow_symbol_change:true, hide_side_toolbar:false, calendar:false});
+}
+tabs.innerHTML = chartSyms.map((s,i)=>'<button type="button" data-i="'+i+'">'+s[1]+'</button>').join('');
+tabs.addEventListener('click', e=>{ const b = e.target.closest('button'); if(!b) return; cur = +b.dataset.i; try{localStorage.setItem('dash-chart',cur)}catch(e){} drawChart(); });
+drawChart();
+
+widget(document.getElementById('hm'), 'stock-heatmap', {dataSource:'SPX500', blockSize:'market_cap_basic', blockColor:'change', grouping:'sector', hasTopBar:false, isDataSetEnabled:false, isZoomEnabled:true, hasSymbolTooltip:true, width:'100%', height:'100%'});
+widget(document.getElementById('ev'), 'events', {width:'100%', height:'100%', importanceFilter:'0,1', countryFilter:'us,jp,tw,cn,eu'});
+widget(document.getElementById('nw'), 'timeline', {feedMode:'market', market:'stock', displayMode:'regular', width:'100%', height:'100%'});
+
+// market clocks (weekday + session hours, holidays not included)
+const mkts = [
+  {n:'台北', tz:'Asia/Taipei', o:[9,0], c:[13,30]},
+  {n:'東京', tz:'Asia/Tokyo', o:[9,0], c:[15,30]},
+  {n:'紐約', tz:'America/New_York', o:[9,30], c:[16,0]}
+];
+const clocks = document.getElementById('clocks');
+clocks.innerHTML = mkts.map((m,i)=>'<div class="clk"><span>'+m.n+'</span> <i id="st'+i+'"></i><b id="tm'+i+'">--:--</b></div>').join('');
+function tick(){
+  const now = new Date();
+  mkts.forEach((m,i)=>{
+    const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:m.tz,hour:'2-digit',minute:'2-digit',second:'2-digit',weekday:'short',hourCycle:'h23'}).formatToParts(now).map(x=>[x.type,x.value]));
+    const h = +p.hour, mi = +p.minute, t = h*60+mi;
+    const wk = !['Sat','Sun'].includes(p.weekday);
+    const open = wk && t >= m.o[0]*60+m.o[1] && t < m.c[0]*60+m.c[1];
+    document.getElementById('tm'+i).textContent = p.hour+':'+p.minute+':'+p.second;
+    const st = document.getElementById('st'+i); st.textContent = open ? '交易中' : '休市'; st.className = open ? 'on' : 'off';
+  });
+}
+tick(); setInterval(tick, 1000);
+document.getElementById('today').textContent = ' 今天 ' + new Intl.DateTimeFormat('zh-TW',{timeZone:'Asia/Taipei',year:'numeric',month:'long',day:'numeric',weekday:'long'}).format(new Date()) + '（台北時間）';
+}
+</script>
+</body>
+</html>
