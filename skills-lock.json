@@ -1,0 +1,33 @@
+{
+  "skills": {
+    "find-skills": {
+      "commit": "97dc068369c333513f644050f39315cb745d73d4",
+      "computedHash": "eef1286b68248a1e06278bc21833a44f61d0bc9bea17a3191cc2a254b15313c7",
+      "skillPath": "skills/find-skills/SKILL.md",
+      "source": "vercel-labs/skills",
+      "sourceType": "github"
+    },
+    "stop-slop": {
+      "commit": "8da1f030185bdfe8471220585162991eaeb970e9",
+      "computedHash": "02a5b429945020ed8a5ed4024d57384258c2596f09ab42c3e7498a8a43ec1c36",
+      "skillPath": "SKILL.md",
+      "source": "hardikpandya/stop-slop",
+      "sourceType": "github"
+    },
+    "task-observer": {
+      "commit": "bd8c7987728da405f5129de8c07b943f68155fc8",
+      "computedHash": "2786225f86f8d3e0bc04eebacf3ee06ffcd968598f6d331e916548f100fa71c9",
+      "skillPath": "skills/task-observer/SKILL.md",
+      "source": "rebelytics/one-skill-to-rule-them-all",
+      "sourceType": "github"
+    },
+    "ui-ux-pro-max": {
+      "commit": "8509e35047841af7ea840330e6b583047bdbb724",
+      "computedHash": "ce5be8f67d4be2a977c880b20817f18adbb2fbcf362fac7428764c9cd95fd7dc",
+      "skillPath": ".claude/skills/ui-ux-pro-max/SKILL.md",
+      "source": "nextlevelbuilder/ui-ux-pro-max-skill",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
